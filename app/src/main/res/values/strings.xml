@@ -82,4 +82,14 @@
     <string name="prejmenovat_slozku">Přejmenovat složku</string>
     <string name="folder_delete_confirm">Opravdu chcete složku smazat? Její obsah bude přesunut do nadsložky.</string>
     <string name="folder_icon">Folder icon</string>
+    <string name="features_debug_button">Feature debug</string>
+    <string name="features_debug_title">Příznaky: %1$s</string>
+    <string name="features_index_title">Spočítané příznaky (%1$d fotek)</string>
+    <string name="features_index_row">%1$s: %2$d / %3$d · %4$.1f MB</string>
+    <string name="features_side_front">Přední</string>
+    <string name="features_side_back">Zadní</string>
+    <string name="features_no_photo">Tato strana nemá fotku</string>
+    <string name="features_keypoints">Bodů: %1$d · obrázek %2$d × %3$d px</string>
+    <string name="features_not_computed">Body pro tuto fotku ještě nejsou spočítané</string>
+    <string name="features_image_cd">Coaster photo with detected keypoints</string>
 </resources>

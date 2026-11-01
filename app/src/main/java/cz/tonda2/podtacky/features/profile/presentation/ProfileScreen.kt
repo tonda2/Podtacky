@@ -26,10 +26,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.firebase.ui.auth.AuthUI
 import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract
+import cz.tonda2.podtacky.BuildConfig
 import cz.tonda2.podtacky.R
 import cz.tonda2.podtacky.core.presentation.BottomBar
 import cz.tonda2.podtacky.core.presentation.BottomBarScreenIndex
 import cz.tonda2.podtacky.features.coaster.presentation.DownloadingScreen
+import cz.tonda2.podtacky.features.recognition.presentation.stats.FeatureStatsCard
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,6 +107,10 @@ fun ProfileScreenContent(
     Column(
         modifier = modifier
     ) {
+        if (BuildConfig.DEBUG) {
+            FeatureStatsCard(modifier = Modifier.padding(bottom = 12.dp))
+        }
+
         if (state.name == null) {
             Text(
                 text = stringResource(R.string.please_login),

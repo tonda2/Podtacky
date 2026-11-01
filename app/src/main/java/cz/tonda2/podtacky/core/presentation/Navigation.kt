@@ -17,6 +17,7 @@ import cz.tonda2.podtacky.features.coaster.presentation.list.ListScreen
 import cz.tonda2.podtacky.features.coaster.presentation.search.SearchScreen
 import cz.tonda2.podtacky.features.folder.presentation.list.FolderListScreen
 import cz.tonda2.podtacky.features.profile.presentation.ProfileScreen
+import cz.tonda2.podtacky.features.recognition.presentation.debug.FeatureDebugScreen
 
 @Composable
 fun Navigation(
@@ -99,6 +100,16 @@ fun Navigation(
                 )
             ) {
                 FolderListScreen(navController = navController, defaultShowAddPopup = it.arguments?.getBoolean(Screen.FolderScreen.SHOW_ADD_POPUP) ?: false)
+            }
+            composable(
+                route = Screen.FeatureDebugScreen.route + "/{id}",
+                arguments = listOf(
+                    navArgument(name = Screen.FeatureDebugScreen.ID) {
+                        type = NavType.LongType
+                    }
+                )
+            ) {
+                FeatureDebugScreen(navController = navController)
             }
         }
     }

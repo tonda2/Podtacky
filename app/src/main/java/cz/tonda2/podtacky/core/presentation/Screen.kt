@@ -26,4 +26,8 @@ sealed class Screen(val route: String) {
         const val UID = "uid"
         const val SHOW_ADD_POPUP = "showAdd"
     }
+
+    data object FeatureDebugScreen : Screen("features") {
+        const val ID = "id"
+    }
 }

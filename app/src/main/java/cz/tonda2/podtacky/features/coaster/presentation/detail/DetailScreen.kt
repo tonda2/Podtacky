@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import cz.tonda2.podtacky.BuildConfig
 import cz.tonda2.podtacky.R
 import cz.tonda2.podtacky.core.presentation.DeleteConfirmation
 import cz.tonda2.podtacky.core.presentation.PageIndicator
@@ -76,7 +78,10 @@ fun DetailScreen(
                 DetailTopBar(
                     coaster = coaster,
                     onBackClick = { navController.navigateUp() },
-                    onDeleteClick = { showDialog = true }
+                    onDeleteClick = { showDialog = true },
+                    onFeaturesClick = {
+                        navController.navigate(Screen.FeatureDebugScreen.route + "/${coaster.coasterId}")
+                    }
                 )
             },
             floatingActionButton = {
@@ -131,7 +136,8 @@ fun DetailScreen(
 fun DetailTopBar(
     coaster: Coaster,
     onBackClick: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    onFeaturesClick: () -> Unit
 ) {
     TopAppBar(
         navigationIcon = {
@@ -146,6 +152,14 @@ fun DetailTopBar(
             Text(text = coaster.brewery)
         },
         actions = {
+            if (BuildConfig.DEBUG) {
+                IconButton(onClick = { onFeaturesClick() }) {
+                    Icon(
+                        Icons.Default.Build,
+                        contentDescription = stringResource(R.string.features_debug_button)
+                    )
+                }
+            }
             IconButton(onClick = {
                 onDeleteClick()
             }) {
