@@ -10,6 +10,7 @@ import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.recognition.data.FeatureDao
 import cz.tonda2.podtacky.features.recognition.data.FeatureExtractor
 import cz.tonda2.podtacky.features.recognition.data.toDomain
+import cz.tonda2.podtacky.features.recognition.domain.ByteDescriptors
 import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import cz.tonda2.podtacky.features.recognition.domain.toFloatArray
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,10 @@ class PhotoSearchViewModel(
     init {
         // Extraction and comparing are heavy, so they run off the main thread
         viewModelScope.launch(Dispatchers.Default) {
-            val results = searchEuclidean()
+            val results = when (method) {
+                FeatureMethod.SIFT, FeatureMethod.KAZE -> searchEuclidean()
+                FeatureMethod.AKAZE, FeatureMethod.BRISK, FeatureMethod.ORB -> searchHamming()
+            }
             _screenStateStream.update {
                 it.copy(results = results, loading = false)
             }
@@ -53,28 +57,65 @@ class PhotoSearchViewModel(
         val existingPhotos = featureDao.getPhotos(method)
         val results = mutableMapOf<Uri, Int>()
 
-        existingPhotos.forEach { photoUri ->
-            val photoDescriptor = featureDao.get(photoUri, method)?.toDomain()?.descriptors?.toFloatArray() ?: return@forEach
+        existingPhotos.forEach { existingUri ->
+            val photoDescriptor = featureDao.get(existingUri, method)?.toDomain()?.descriptors?.toFloatArray() ?: return@forEach
             if (photoDescriptor.size < 2) return@forEach
 
             queryDescriptors.forEach { queryDesc ->
-                val distances = photoDescriptor.map { refDesc -> compareDescriptors(queryDesc, refDesc) }.sorted()
-                val isLoweCouple = distances[0] < LOWE_RATIO * distances[1]
+                val distances = photoDescriptor.map { refDesc -> compareFloatDescriptors(queryDesc, refDesc) }.sorted()
 
-                if (isLoweCouple) results[photoUri.toUri()] = (results[photoUri.toUri()] ?: 0) + 1
+                val isLoweCouple = distances[0] < LOWE_RATIO * distances[1]
+                if (isLoweCouple) results[existingUri.toUri()] = (results[existingUri.toUri()] ?: 0) + 1
             }
         }
 
         return results.toList().sortedByDescending { it.second }.toMap()
     }
 
-    private fun compareDescriptors(query: FloatArray, reference: FloatArray): Float {
+    /**
+     * Euclidean distance for SIFT and KAZE.
+     */
+    private fun compareFloatDescriptors(query: FloatArray, reference: FloatArray): Float {
         var sum = 0f
         for (i in query.indices) {
             val diff = query[i] - reference[i]
             sum += diff * diff
         }
         return sqrt(sum)
+    }
+
+    private suspend fun searchHamming(): Map<Uri, Int> {
+        val queryFeatures = extractor.extract(photoUri, method)
+        val queryDescriptors = (queryFeatures.descriptors as ByteDescriptors).data
+
+        val existingPhotos = featureDao.getPhotos(method)
+        val results = mutableMapOf<Uri, Int>()
+
+        existingPhotos.forEach { existingUri ->
+            val photoDescriptor = (featureDao.get(existingUri, method)?.toDomain()?.descriptors as? ByteDescriptors)?.data ?: return@forEach
+            if (photoDescriptor.size < 2) return@forEach
+
+            queryDescriptors.forEach { queryDesc ->
+                val distances = photoDescriptor.map { refDesc -> compareByteDescriptors(queryDesc, refDesc) }.sorted()
+
+                val isLoweCouple = distances[0] < LOWE_RATIO * distances[1]
+                if (isLoweCouple) results[existingUri.toUri()] = (results[existingUri.toUri()] ?: 0) + 1
+            }
+        }
+
+        return results.toList().sortedByDescending { it.second }.toMap()
+    }
+
+    /**
+     * Hamming distance for AKAZE, BRISK and ORB: the number of bits that differ.
+     */
+    private fun compareByteDescriptors(query: ByteArray, reference: ByteArray): Int {
+        var distance = 0
+        for (i in query.indices) {
+            // XOR gives 1 if bits differ
+            distance += Integer.bitCount((query[i].toInt() xor reference[i].toInt()) and 0xFF)
+        }
+        return distance
     }
 
     override fun onCleared() {

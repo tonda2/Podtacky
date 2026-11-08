@@ -1,11 +1,15 @@
 package cz.tonda2.podtacky.features.recognition.presentation.search
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,16 +75,24 @@ fun PhotoSearchScreen(
             if (screenState.loading) {
                 LoadingScreen(text = stringResource(R.string.photo_search_loading))
             } else {
-                AsyncImage(
-                    model = screenState.results.keys.firstOrNull(),
-                    contentDescription = stringResource(R.string.photo_search_photo_cd),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(240.dp)
-                        .padding(8.dp)
-                )
-                Text(text = "Skore ${screenState.results.values.firstOrNull()}")
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(screenState.results.toList()) { (photo, score) ->
+                        AsyncImage(
+                            model = photo,
+                            contentDescription = stringResource(R.string.photo_search_photo_cd),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(240.dp)
+                                .padding(8.dp)
+                        )
+                        Text(text = "Skore $score")
+                    }
+                }
             }
 
 //            FolderAndCoasterList(
