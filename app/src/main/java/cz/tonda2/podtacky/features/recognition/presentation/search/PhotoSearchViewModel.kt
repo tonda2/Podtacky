@@ -12,11 +12,11 @@ import cz.tonda2.podtacky.features.recognition.data.FeatureExtractor
 import cz.tonda2.podtacky.features.recognition.data.toDomain
 import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import cz.tonda2.podtacky.features.recognition.domain.toFloatArray
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.pow
 import kotlin.math.sqrt
 
 class PhotoSearchViewModel(
@@ -26,47 +26,55 @@ class PhotoSearchViewModel(
     private val featureDao: FeatureDao
     ) : AndroidViewModel(application) {
 
+    companion object {
+        const val LOWE_RATIO = 0.8f
+    }
+
     private val photoUri: Uri = savedStateHandle.get<String>(Screen.PhotoSearchScreen.URI)?.toUri() ?: Uri.EMPTY
     private val method: FeatureMethod = FeatureMethod.valueOf(savedStateHandle.get<String>(Screen.PhotoSearchScreen.METHOD) ?: FeatureMethod.SIFT.name)
 
-    // Search isn't implemented yet, so the results stay empty
     private val _screenStateStream = MutableStateFlow(PhotoSearchScreenState(photoUri = photoUri))
     val screenStateStream = _screenStateStream.asStateFlow()
 
     init {
-        viewModelScope.launch {
+        // Extraction and comparing are heavy, so they run off the main thread
+        viewModelScope.launch(Dispatchers.Default) {
+            val results = searchEuclidean()
             _screenStateStream.update {
-                it.copy(results = searchEuclidean())
+                it.copy(results = results, loading = false)
             }
         }
     }
 
-    private suspend fun searchEuclidean(): Map<Uri, Float> {
+    private suspend fun searchEuclidean(): Map<Uri, Int> {
         val queryFeatures = extractor.extract(photoUri, method)
         val queryDescriptors = queryFeatures.descriptors.toFloatArray()
 
         val existingPhotos = featureDao.getPhotos(method)
-        val results = mutableMapOf<Uri, Float>()
+        val results = mutableMapOf<Uri, Int>()
 
-        queryDescriptors.forEach { queryDesc ->
-            existingPhotos.forEach { photoUri ->
-                val photoDescriptor = featureDao.get(photoUri, method)?.toDomain()?.descriptors?.toFloatArray()
+        existingPhotos.forEach { photoUri ->
+            val photoDescriptor = featureDao.get(photoUri, method)?.toDomain()?.descriptors?.toFloatArray() ?: return@forEach
+            if (photoDescriptor.size < 2) return@forEach
 
-                val distances = photoDescriptor?.map { refDesc -> compareDescriptors(queryDesc, refDesc) }
-                val score = distances?.sum()
+            queryDescriptors.forEach { queryDesc ->
+                val distances = photoDescriptor.map { refDesc -> compareDescriptors(queryDesc, refDesc) }.sorted()
+                val isLoweCouple = distances[0] < LOWE_RATIO * distances[1]
 
-                if (score != null) {
-                    results[photoUri.toUri()] = (results[photoUri.toUri()] ?: 0.0f) + score
-                }
+                if (isLoweCouple) results[photoUri.toUri()] = (results[photoUri.toUri()] ?: 0) + 1
             }
         }
 
-        return results.toList().sortedBy { it.second }.toMap()
+        return results.toList().sortedByDescending { it.second }.toMap()
     }
 
     private fun compareDescriptors(query: FloatArray, reference: FloatArray): Float {
-        val diff = FloatArray(query.size) { i -> (query[i] - reference[i]).pow(2) }.sum()
-        return sqrt(diff)
+        var sum = 0f
+        for (i in query.indices) {
+            val diff = query[i] - reference[i]
+            sum += diff * diff
+        }
+        return sqrt(sum)
     }
 
     override fun onCleared() {
@@ -79,5 +87,6 @@ class PhotoSearchViewModel(
 
 data class PhotoSearchScreenState(
     val photoUri: Uri = Uri.EMPTY,
-    val results: Map<Uri, Float> = emptyMap()
+    val results: Map<Uri, Int> = emptyMap(),
+    val loading: Boolean = true
 )

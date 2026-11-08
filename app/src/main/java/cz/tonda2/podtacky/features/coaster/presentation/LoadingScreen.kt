@@ -20,7 +20,8 @@ enum class ScreenState {
 
 @Composable
 fun LoadingScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    text: String = stringResource(R.string.ukladam)
 ) {
     Column(
         modifier.fillMaxSize(),
@@ -29,7 +30,7 @@ fun LoadingScreen(
     ) {
         CircularProgressIndicator(modifier = Modifier.size(60.dp))
         Text(
-            text = stringResource(R.string.ukladam),
+            text = text,
         )
     }
 }

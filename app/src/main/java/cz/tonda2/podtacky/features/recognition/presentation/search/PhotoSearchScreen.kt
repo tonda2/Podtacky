@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import cz.tonda2.podtacky.R
+import cz.tonda2.podtacky.features.coaster.presentation.LoadingScreen
 import org.koin.androidx.compose.koinViewModel
 
 /** Shows the taken photo and the coasters found by it. */
@@ -67,16 +68,20 @@ fun PhotoSearchScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            AsyncImage(
-                model = screenState.results.keys.firstOrNull(),
-                contentDescription = stringResource(R.string.photo_search_photo_cd),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(240.dp)
-                    .padding(8.dp)
-            )
-            Text(text = "Skore ${screenState.results.values.firstOrNull()}")
+            if (screenState.loading) {
+                LoadingScreen(text = stringResource(R.string.photo_search_loading))
+            } else {
+                AsyncImage(
+                    model = screenState.results.keys.firstOrNull(),
+                    contentDescription = stringResource(R.string.photo_search_photo_cd),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(240.dp)
+                        .padding(8.dp)
+                )
+                Text(text = "Skore ${screenState.results.values.firstOrNull()}")
+            }
 
 //            FolderAndCoasterList(
 //                folders = emptyList(),
