@@ -1,0 +1,81 @@
+package cz.tonda2.podtacky.features.recognition.presentation.search
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
+import cz.tonda2.podtacky.R
+import cz.tonda2.podtacky.core.presentation.FolderAndCoasterList
+import cz.tonda2.podtacky.core.presentation.Screen
+import org.koin.androidx.compose.koinViewModel
+
+/** Shows the taken photo and the coasters found by it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PhotoSearchScreen(
+    navController: NavController,
+    viewModel: PhotoSearchViewModel = koinViewModel()
+) {
+    val screenState by viewModel.screenStateStream.collectAsStateWithLifecycle()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = stringResource(R.string.back_button)
+                        )
+                    }
+                },
+                title = { Text(text = stringResource(R.string.photo_search_title)) }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+        ) {
+            AsyncImage(
+                model = screenState.photoUri,
+                contentDescription = stringResource(R.string.photo_search_photo_cd),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(240.dp)
+                    .padding(8.dp)
+            )
+            FolderAndCoasterList(
+                folders = emptyList(),
+                coasters = screenState.results,
+                showFolderOptions = false,
+                emptyText = stringResource(R.string.nothing_found),
+                modifier = Modifier.fillMaxSize(),
+                onFolderClick = {},
+                onCoasterClick = { coaster ->
+                    navController.navigate(Screen.DetailScreen.route + "/${coaster.coasterId}")
+                }
+            )
+        }
+    }
+}

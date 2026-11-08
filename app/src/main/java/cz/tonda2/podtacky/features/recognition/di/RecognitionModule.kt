@@ -4,6 +4,7 @@ import cz.tonda2.podtacky.features.recognition.data.FeatureDatabase
 import cz.tonda2.podtacky.features.recognition.data.FeatureExtractor
 import cz.tonda2.podtacky.features.recognition.data.FeatureIndexer
 import cz.tonda2.podtacky.features.recognition.presentation.debug.FeatureDebugViewModel
+import cz.tonda2.podtacky.features.recognition.presentation.search.PhotoSearchViewModel
 import cz.tonda2.podtacky.features.recognition.presentation.stats.FeatureStatsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModelOf
@@ -18,4 +19,5 @@ val recognitionModule = module {
 
     viewModelOf(::FeatureDebugViewModel)
     viewModelOf(::FeatureStatsViewModel)
+    viewModelOf(::PhotoSearchViewModel)
 }
