@@ -79,27 +79,39 @@ interface FeatureDao {
     fun getStats(): Flow<List<MethodStats>>
 }
 
-fun ImageFeatures.toDb(photo: String, method: FeatureMethod) = DbFeatures(
-    photo = photo,
-    method = method,
-    descriptorSize = descriptors.size,
-    xs = xs.toBytes(),
-    ys = ys.toBytes(),
-    descriptors = when (descriptors) {
-        is ByteDescriptors -> descriptors.data
-        is FloatDescriptors -> descriptors.data.toBytes()
+// The database keeps all descriptors of a photo in one array, one after another: value i belongs to descriptor i / size
+fun ImageFeatures.toDb(photo: String, method: FeatureMethod): DbFeatures {
+    val (descriptorSize, descriptorBytes) = when (descriptors) {
+        is ByteDescriptors -> {
+            val size = descriptors.data.firstOrNull()?.size ?: 0
+            size to ByteArray(count * size) { descriptors.data[it / size][it % size] }
+        }
+        is FloatDescriptors -> {
+            val size = descriptors.data.firstOrNull()?.size ?: 0
+            size to FloatArray(count * size) { descriptors.data[it / size][it % size] }.toBytes()
+        }
     }
-)
+    return DbFeatures(
+        photo = photo,
+        method = method,
+        descriptorSize = descriptorSize,
+        xs = xs.toBytes(),
+        ys = ys.toBytes(),
+        descriptors = descriptorBytes
+    )
+}
 
-fun DbFeatures.toDomain() = ImageFeatures(
-    xs = xs.toFloats(),
-    ys = ys.toFloats(),
-    descriptors = if (method == FeatureMethod.KAZE) {
-        FloatDescriptors(descriptorSize, descriptors.toFloats())
+fun DbFeatures.toDomain(): ImageFeatures {
+    val pointXs = xs.toFloats()
+    val size = descriptorSize
+    val pointDescriptors = if (method == FeatureMethod.KAZE) {
+        val all = descriptors.toFloats()
+        FloatDescriptors(Array(pointXs.size) { all.copyOfRange(it * size, (it + 1) * size) })
     } else {
-        ByteDescriptors(descriptorSize, descriptors)
+        ByteDescriptors(Array(pointXs.size) { descriptors.copyOfRange(it * size, (it + 1) * size) })
     }
-)
+    return ImageFeatures(pointXs, ys.toFloats(), pointDescriptors)
+}
 
 private fun FloatArray.toBytes(): ByteArray {
     val buffer = ByteBuffer.allocate(size * Float.SIZE_BYTES)

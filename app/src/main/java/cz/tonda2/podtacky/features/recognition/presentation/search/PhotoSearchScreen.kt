@@ -1,6 +1,7 @@
 package cz.tonda2.podtacky.features.recognition.presentation.search
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,8 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import cz.tonda2.podtacky.R
-import cz.tonda2.podtacky.core.presentation.FolderAndCoasterList
-import cz.tonda2.podtacky.core.presentation.Screen
 import org.koin.androidx.compose.koinViewModel
 
 /** Shows the taken photo and the coasters found by it. */
@@ -65,17 +64,31 @@ fun PhotoSearchScreen(
                     .height(240.dp)
                     .padding(8.dp)
             )
-            FolderAndCoasterList(
-                folders = emptyList(),
-                coasters = screenState.results,
-                showFolderOptions = false,
-                emptyText = stringResource(R.string.nothing_found),
-                modifier = Modifier.fillMaxSize(),
-                onFolderClick = {},
-                onCoasterClick = { coaster ->
-                    navController.navigate(Screen.DetailScreen.route + "/${coaster.coasterId}")
-                }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            AsyncImage(
+                model = screenState.results.keys.firstOrNull(),
+                contentDescription = stringResource(R.string.photo_search_photo_cd),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(240.dp)
+                    .padding(8.dp)
             )
+            Text(text = "Skore ${screenState.results.values.firstOrNull()}")
+
+//            FolderAndCoasterList(
+//                folders = emptyList(),
+//                coasters = screenState.results,
+//                showFolderOptions = false,
+//                emptyText = stringResource(R.string.nothing_found),
+//                modifier = Modifier.fillMaxSize(),
+//                onFolderClick = {},
+//                onCoasterClick = { coaster ->
+//                    navController.navigate(Screen.DetailScreen.route + "/${coaster.coasterId}")
+//                }
+//            )
         }
     }
 }

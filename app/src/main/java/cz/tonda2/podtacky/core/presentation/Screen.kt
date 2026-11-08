@@ -33,5 +33,6 @@ sealed class Screen(val route: String) {
 
     data object PhotoSearchScreen : Screen("photoSearch") {
         const val URI = "uri"
+        const val METHOD = "method"
     }
 }

@@ -109,15 +109,11 @@ class FeatureExtractor(private val context: Context) {
         val descriptors = if (method == FeatureMethod.KAZE) {
             val all = FloatArray(keypoints.size * size)
             if (all.isNotEmpty()) descriptorMat.get(0, 0, all)
-            val kept = FloatArray(strongest.size * size)
-            strongest.forEachIndexed { row, index -> all.copyInto(kept, row * size, index * size, (index + 1) * size) }
-            FloatDescriptors(size, kept)
+            FloatDescriptors(Array(strongest.size) { all.copyOfRange(strongest[it] * size, (strongest[it] + 1) * size) })
         } else {
             val all = ByteArray(keypoints.size * size)
             if (all.isNotEmpty()) descriptorMat.get(0, 0, all)
-            val kept = ByteArray(strongest.size * size)
-            strongest.forEachIndexed { row, index -> all.copyInto(kept, row * size, index * size, (index + 1) * size) }
-            ByteDescriptors(size, kept)
+            ByteDescriptors(Array(strongest.size) { all.copyOfRange(strongest[it] * size, (strongest[it] + 1) * size) })
         }
         return ImageFeatures(xs, ys, descriptors)
     }
