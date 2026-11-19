@@ -1,5 +1,6 @@
 package cz.tonda2.podtacky.features.recognition.presentation.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import cz.tonda2.podtacky.R
+import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.coaster.presentation.LoadingScreen
 import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import org.koin.androidx.compose.koinViewModel
@@ -98,17 +100,23 @@ fun PhotoSearchScreen(
                     contentPadding = PaddingValues(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(screenState.results.toList()) { (photo, score) ->
-                        AsyncImage(
-                            model = photo,
-                            contentDescription = stringResource(R.string.photo_search_photo_cd),
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(240.dp)
-                                .padding(8.dp)
-                        )
-                        Text(text = "Skore $score")
+                    items(screenState.results) { match ->
+                        Column(
+                            modifier = Modifier.clickable {
+                                navController.navigate(Screen.DetailScreen.route + "/${match.coaster.coasterId}")
+                            }
+                        ) {
+                            AsyncImage(
+                                model = match.photo,
+                                contentDescription = stringResource(R.string.photo_search_photo_cd),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(240.dp)
+                                    .padding(8.dp)
+                            )
+                            Text(text = "${match.coaster.brewery} (skore ${match.score})")
+                        }
                     }
                 }
             }
