@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.sqrt
 
 class PhotoSearchViewModel(
@@ -32,39 +33,58 @@ class PhotoSearchViewModel(
     }
 
     private val photoUri: Uri = savedStateHandle.get<String>(Screen.PhotoSearchScreen.URI)?.toUri() ?: Uri.EMPTY
-    private val method: FeatureMethod = FeatureMethod.valueOf(savedStateHandle.get<String>(Screen.PhotoSearchScreen.METHOD) ?: FeatureMethod.SIFT.name)
 
     private val _screenStateStream = MutableStateFlow(PhotoSearchScreenState(photoUri = photoUri))
     val screenStateStream = _screenStateStream.asStateFlow()
 
-    init {
-        // Extraction and comparing are heavy, so they run off the main thread
-        viewModelScope.launch(Dispatchers.Default) {
-            val results = when (method) {
-                FeatureMethod.SIFT, FeatureMethod.KAZE -> searchEuclidean()
-                FeatureMethod.AKAZE, FeatureMethod.BRISK, FeatureMethod.ORB -> searchHamming()
+    private fun search() {
+        viewModelScope.launch {
+            _screenStateStream.update { it.copy(loading = true) }
+            val results = withContext(Dispatchers.Default) {
+                runCatching {
+                    when (_screenStateStream.value.method) {
+                        FeatureMethod.SIFT, FeatureMethod.KAZE -> searchEuclidean()
+                        FeatureMethod.AKAZE, FeatureMethod.BRISK, FeatureMethod.ORB -> searchHamming()
+                    }
+                }
             }
-            _screenStateStream.update {
-                it.copy(results = results, loading = false)
+            _screenStateStream.update {current ->
+                results.fold(
+                    onSuccess = { current.copy(results = it, loading = false) },
+                    onFailure = { current.copy(results = emptyMap(), loading = false) }
+                )
             }
         }
     }
 
     private suspend fun searchEuclidean(): Map<Uri, Int> {
-        val queryFeatures = extractor.extract(photoUri, method)
+        val state = _screenStateStream.value
+        val queryFeatures = extractor.extract(photoUri, state.method)
         val queryDescriptors = queryFeatures.descriptors.toFloatArray()
 
-        val existingPhotos = featureDao.getPhotos(method)
+        val existingPhotos = featureDao.getPhotos(state.method)
         val results = mutableMapOf<Uri, Int>()
 
         existingPhotos.forEach { existingUri ->
-            val photoDescriptor = featureDao.get(existingUri, method)?.toDomain()?.descriptors?.toFloatArray() ?: return@forEach
+            val photoDescriptor = featureDao.get(existingUri, state.method)?.toDomain()?.descriptors?.toFloatArray() ?: return@forEach
             if (photoDescriptor.size < 2) return@forEach
 
             queryDescriptors.forEach { queryDesc ->
-                val distances = photoDescriptor.map { refDesc -> compareFloatDescriptors(queryDesc, refDesc) }.sorted()
+                var smallestDist = Float.MAX_VALUE
+                var secondSmallestDist = Float.MAX_VALUE
 
-                val isLoweCouple = distances[0] < LOWE_RATIO * distances[1]
+                photoDescriptor.forEach { refDesc ->
+                    val dist = compareFloatDescriptors(queryDesc, refDesc)
+                    if (dist < smallestDist) {
+                        secondSmallestDist = smallestDist
+                        smallestDist = dist
+                    }
+                    else if (dist < secondSmallestDist) {
+                        secondSmallestDist = dist
+                    }
+                }
+
+                val isLoweCouple = smallestDist < LOWE_RATIO * secondSmallestDist
                 if (isLoweCouple) results[existingUri.toUri()] = (results[existingUri.toUri()] ?: 0) + 1
             }
         }
@@ -85,20 +105,33 @@ class PhotoSearchViewModel(
     }
 
     private suspend fun searchHamming(): Map<Uri, Int> {
-        val queryFeatures = extractor.extract(photoUri, method)
+        val state = _screenStateStream.value
+        val queryFeatures = extractor.extract(photoUri, state.method)
         val queryDescriptors = (queryFeatures.descriptors as ByteDescriptors).data
 
-        val existingPhotos = featureDao.getPhotos(method)
+        val existingPhotos = featureDao.getPhotos(state.method)
         val results = mutableMapOf<Uri, Int>()
 
         existingPhotos.forEach { existingUri ->
-            val photoDescriptor = (featureDao.get(existingUri, method)?.toDomain()?.descriptors as? ByteDescriptors)?.data ?: return@forEach
+            val photoDescriptor = (featureDao.get(existingUri, state.method)?.toDomain()?.descriptors as? ByteDescriptors)?.data ?: return@forEach
             if (photoDescriptor.size < 2) return@forEach
 
             queryDescriptors.forEach { queryDesc ->
-                val distances = photoDescriptor.map { refDesc -> compareByteDescriptors(queryDesc, refDesc) }.sorted()
+                var smallestDist = Int.MAX_VALUE
+                var secondSmallestDist = Int.MAX_VALUE
 
-                val isLoweCouple = distances[0] < LOWE_RATIO * distances[1]
+                photoDescriptor.forEach { refDesc ->
+                    val dist = compareByteDescriptors(queryDesc, refDesc)
+                    if (dist < smallestDist) {
+                        secondSmallestDist = smallestDist
+                        smallestDist = dist
+                    }
+                    else if (dist < secondSmallestDist) {
+                        secondSmallestDist = dist
+                    }
+                }
+
+                val isLoweCouple = smallestDist < LOWE_RATIO * secondSmallestDist
                 if (isLoweCouple) results[existingUri.toUri()] = (results[existingUri.toUri()] ?: 0) + 1
             }
         }
@@ -118,6 +151,11 @@ class PhotoSearchViewModel(
         return distance
     }
 
+    fun selectMethod(method: FeatureMethod) {
+        _screenStateStream.update { it.copy(method = method) }
+        search()
+    }
+
     override fun onCleared() {
         // The photo is only needed for this search
         if (photoUri != Uri.EMPTY) {
@@ -128,6 +166,7 @@ class PhotoSearchViewModel(
 
 data class PhotoSearchScreenState(
     val photoUri: Uri = Uri.EMPTY,
+    val method: FeatureMethod = FeatureMethod.SIFT,
     val results: Map<Uri, Int> = emptyMap(),
-    val loading: Boolean = true
+    val loading: Boolean = false
 )

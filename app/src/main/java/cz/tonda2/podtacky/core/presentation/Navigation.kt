@@ -17,7 +17,6 @@ import cz.tonda2.podtacky.features.coaster.presentation.list.ListScreen
 import cz.tonda2.podtacky.features.coaster.presentation.search.SearchScreen
 import cz.tonda2.podtacky.features.folder.presentation.list.FolderListScreen
 import cz.tonda2.podtacky.features.profile.presentation.ProfileScreen
-import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import cz.tonda2.podtacky.features.recognition.presentation.debug.FeatureDebugScreen
 import cz.tonda2.podtacky.features.recognition.presentation.search.PhotoSearchScreen
 
@@ -114,14 +113,10 @@ fun Navigation(
                 FeatureDebugScreen(navController = navController)
             }
             composable(
-                route = Screen.PhotoSearchScreen.route + "/{${Screen.PhotoSearchScreen.URI}}?${Screen.PhotoSearchScreen.METHOD}={${Screen.PhotoSearchScreen.METHOD}}",
+                route = Screen.PhotoSearchScreen.route + "/{${Screen.PhotoSearchScreen.URI}}",
                 arguments = listOf(
                     navArgument(name = Screen.PhotoSearchScreen.URI) {
                         type = NavType.StringType
-                    },
-                    navArgument(name = Screen.PhotoSearchScreen.METHOD) {
-                        type = NavType.StringType
-                        defaultValue = FeatureMethod.SIFT.name
                     }
                 )
             ) {

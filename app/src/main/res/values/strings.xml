@@ -95,4 +95,5 @@
     <string name="photo_search_button">Hledat podle fotky</string>
     <string name="photo_search_title">Hledání podle fotky</string>
     <string name="photo_search_photo_cd">Vyfocený podtácek</string>
+    <string name="photo_search_loading">Hledám podobné podtácky…</string>
 </resources>
