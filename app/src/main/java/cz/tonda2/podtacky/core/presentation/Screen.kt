@@ -34,4 +34,6 @@ sealed class Screen(val route: String) {
     data object PhotoSearchScreen : Screen("photoSearch") {
         const val URI = "uri"
     }
+
+    data object BenchmarkScreen : Screen("benchmark")
 }

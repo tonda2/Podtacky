@@ -1,6 +1,7 @@
 package cz.tonda2.podtacky.features.recognition.data
 
 import android.net.Uri
+import android.util.Log
 import androidx.core.net.toUri
 import cz.tonda2.podtacky.features.coaster.data.CoasterRepository
 import cz.tonda2.podtacky.features.coaster.domain.Coaster
@@ -8,6 +9,7 @@ import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import cz.tonda2.podtacky.features.recognition.domain.ImageFeatures
 import cz.tonda2.podtacky.features.recognition.domain.PhotoMatcher
 import cz.tonda2.podtacky.features.recognition.domain.SearchConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -65,6 +67,41 @@ class PhotoSearchEngine(
      * Features of all photos of undeleted coasters that the [FeatureIndexer] has already computed.
      */
     suspend fun loadCollection(method: FeatureMethod): List<CollectionPhoto> {
+        val owners = photoOwners()
+        // One photo at a time, loading all rows at once would need twice the memory
+        return featureDao.getPhotos(method).mapNotNull { photo ->
+            val coaster = owners[photo] ?: return@mapNotNull null
+            val features = featureDao.get(photo, method)?.toDomain() ?: return@mapNotNull null
+            CollectionPhoto(photo, coaster, features)
+        }
+    }
+
+    /**
+     * Like [loadCollection], but extracts the features again with at most [maxKeypoints] keypoints instead of reading them
+     * from the database. Takes the same photos, so the results differ only by the number of keypoints. Only for the benchmark,
+     * extracting the whole collection takes seconds. Photos that fail to load are left out.
+     */
+    suspend fun extractCollection(method: FeatureMethod, maxKeypoints: Int): List<CollectionPhoto> {
+        val owners = photoOwners()
+        val photos = featureDao.getPhotos(method).filter { it in owners }
+        return withContext(Dispatchers.Default) {
+            photos.map { photo ->
+                async {
+                    try {
+                        val features = extractor.extract(photo.toUri(), method, maxKeypoints = maxKeypoints)
+                        CollectionPhoto(photo, owners.getValue(photo), features)
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        Log.e(TAG, "Extracting $photo failed", e)
+                        null
+                    }
+                }
+            }.awaitAll().filterNotNull()
+        }
+    }
+
+    /** Coaster of every front and back photo in the collection. */
+    private suspend fun photoOwners(): Map<String, Coaster> {
         val owners = HashMap<String, Coaster>()
         coasterRepository.getUndeletedCoastersList().first().forEach { coaster ->
             listOf(coaster.frontUri, coaster.backUri)
@@ -72,12 +109,7 @@ class PhotoSearchEngine(
                 .filter { it.isNotEmpty() }
                 .forEach { owners[it] = coaster }
         }
-        // One photo at a time, loading all rows at once would need twice the memory
-        return featureDao.getPhotos(method).mapNotNull { photo ->
-            val coaster = owners[photo] ?: return@mapNotNull null
-            val features = featureDao.get(photo, method)?.toDomain() ?: return@mapNotNull null
-            CollectionPhoto(photo, coaster, features)
-        }
+        return owners
     }
 
     /**
@@ -110,6 +142,7 @@ class PhotoSearchEngine(
     }
 
     private companion object {
+        const val TAG = "PhotoSearchEngine"
         const val NANOS_IN_MS = 1_000_000L
     }
 }

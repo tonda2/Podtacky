@@ -1,8 +1,12 @@
 package cz.tonda2.podtacky.features.recognition.di
 
+import cz.tonda2.podtacky.features.recognition.data.BenchmarkDataset
+import cz.tonda2.podtacky.features.recognition.data.BenchmarkRunner
 import cz.tonda2.podtacky.features.recognition.data.FeatureDatabase
 import cz.tonda2.podtacky.features.recognition.data.FeatureExtractor
 import cz.tonda2.podtacky.features.recognition.data.FeatureIndexer
+import cz.tonda2.podtacky.features.recognition.data.PhotoSearchEngine
+import cz.tonda2.podtacky.features.recognition.presentation.benchmark.BenchmarkViewModel
 import cz.tonda2.podtacky.features.recognition.presentation.debug.FeatureDebugViewModel
 import cz.tonda2.podtacky.features.recognition.presentation.search.PhotoSearchViewModel
 import cz.tonda2.podtacky.features.recognition.presentation.stats.FeatureStatsViewModel
@@ -16,8 +20,12 @@ val recognitionModule = module {
     single { get<FeatureDatabase>().featureDao() }
     singleOf(::FeatureExtractor)
     singleOf(::FeatureIndexer)
+    singleOf(::PhotoSearchEngine)
+    singleOf(::BenchmarkDataset)
+    singleOf(::BenchmarkRunner)
 
     viewModelOf(::FeatureDebugViewModel)
     viewModelOf(::FeatureStatsViewModel)
     viewModelOf(::PhotoSearchViewModel)
+    viewModelOf(::BenchmarkViewModel)
 }

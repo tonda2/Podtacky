@@ -17,6 +17,7 @@ import cz.tonda2.podtacky.features.coaster.presentation.list.ListScreen
 import cz.tonda2.podtacky.features.coaster.presentation.search.SearchScreen
 import cz.tonda2.podtacky.features.folder.presentation.list.FolderListScreen
 import cz.tonda2.podtacky.features.profile.presentation.ProfileScreen
+import cz.tonda2.podtacky.features.recognition.presentation.benchmark.BenchmarkScreen
 import cz.tonda2.podtacky.features.recognition.presentation.debug.FeatureDebugScreen
 import cz.tonda2.podtacky.features.recognition.presentation.search.PhotoSearchScreen
 
@@ -121,6 +122,9 @@ fun Navigation(
                 )
             ) {
                 PhotoSearchScreen(navController = navController)
+            }
+            composable(route = Screen.BenchmarkScreen.route) {
+                BenchmarkScreen(navController = navController)
             }
         }
     }

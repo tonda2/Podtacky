@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,6 +31,7 @@ import cz.tonda2.podtacky.BuildConfig
 import cz.tonda2.podtacky.R
 import cz.tonda2.podtacky.core.presentation.BottomBar
 import cz.tonda2.podtacky.core.presentation.BottomBarScreenIndex
+import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.coaster.presentation.DownloadingScreen
 import cz.tonda2.podtacky.features.recognition.presentation.stats.FeatureStatsCard
 import org.koin.androidx.compose.koinViewModel
@@ -88,7 +90,8 @@ fun ProfileScreen(
                 onImportClick = {
                     viewModel.import(context)
                 },
-                onLogoutClick = { viewModel.logOut(context) }
+                onLogoutClick = { viewModel.logOut(context) },
+                onBenchmarkClick = { navController.navigate(Screen.BenchmarkScreen.route) }
             )
         }
     }
@@ -102,13 +105,22 @@ fun ProfileScreenContent(
     onLoginClick: () -> Unit,
     onBackupClick: () -> Unit,
     onImportClick: () -> Unit,
-    onLogoutClick: () -> Unit
+    onLogoutClick: () -> Unit,
+    onBenchmarkClick: () -> Unit
 ) {
     Column(
         modifier = modifier
     ) {
         if (BuildConfig.DEBUG) {
-            FeatureStatsCard(modifier = Modifier.padding(bottom = 12.dp))
+            FeatureStatsCard(modifier = Modifier.padding(bottom = 8.dp))
+            OutlinedButton(
+                onClick = onBenchmarkClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+            ) {
+                Text(text = stringResource(R.string.benchmark_title))
+            }
         }
 
         if (state.name == null) {
