@@ -96,6 +96,14 @@
     <string name="photo_search_title">Hledání podle fotky</string>
     <string name="photo_search_photo_cd">Vyfocený podtácek</string>
     <string name="photo_search_loading">Hledám podobné podtácky…</string>
+    <string name="photo_search_info">c = %1$s · K = %2$d · extrakce %3$d ms · hledání %4$d ms</string>
+    <string name="search_settings_title">Nastavení vyhledávání</string>
+    <string name="search_settings_parameters">Hledání podle fotky</string>
+    <string name="search_settings_method">Metoda</string>
+    <string name="search_settings_ratio">Ratio test c: %1$s</string>
+    <string name="search_settings_ratio_hint">Bod fotky se spáruje, jen když je jeho nejbližší soused blíž než c × druhý nejbližší. Menší c je přísnější.</string>
+    <string name="search_settings_k">Počet výsledků K: %1$d</string>
+    <string name="search_settings_reset">Obnovit výchozí</string>
     <string name="benchmark_title">Benchmark vyhledávání</string>
     <string name="benchmark_dataset">Testovací fotky</string>
     <string name="benchmark_dataset_queries">Dotazy: %1$d fotek, %2$d podtácků</string>

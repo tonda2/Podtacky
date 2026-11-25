@@ -20,6 +20,7 @@ import cz.tonda2.podtacky.features.profile.presentation.ProfileScreen
 import cz.tonda2.podtacky.features.recognition.presentation.benchmark.BenchmarkScreen
 import cz.tonda2.podtacky.features.recognition.presentation.debug.FeatureDebugScreen
 import cz.tonda2.podtacky.features.recognition.presentation.search.PhotoSearchScreen
+import cz.tonda2.podtacky.features.recognition.presentation.settings.SearchSettingsScreen
 
 @Composable
 fun Navigation(
@@ -125,6 +126,9 @@ fun Navigation(
             }
             composable(route = Screen.BenchmarkScreen.route) {
                 BenchmarkScreen(navController = navController)
+            }
+            composable(route = Screen.SearchSettingsScreen.route) {
+                SearchSettingsScreen(navController = navController)
             }
         }
     }

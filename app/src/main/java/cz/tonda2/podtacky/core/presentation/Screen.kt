@@ -36,4 +36,6 @@ sealed class Screen(val route: String) {
     }
 
     data object BenchmarkScreen : Screen("benchmark")
+
+    data object SearchSettingsScreen : Screen("searchSettings")
 }

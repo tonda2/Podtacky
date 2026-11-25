@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.recognition.data.CoasterMatch
 import cz.tonda2.podtacky.features.recognition.data.PhotoSearchEngine
+import cz.tonda2.podtacky.features.recognition.data.SearchSettings
 import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import cz.tonda2.podtacky.features.recognition.domain.SearchConfig
 import kotlinx.coroutines.Dispatchers
@@ -21,32 +22,40 @@ import kotlinx.coroutines.withContext
 class PhotoSearchViewModel(
     savedStateHandle: SavedStateHandle,
     application: Application,
-    private val searchEngine: PhotoSearchEngine
+    private val searchEngine: PhotoSearchEngine,
+    settings: SearchSettings
     ) : AndroidViewModel(application) {
 
     private val photoUri: Uri = savedStateHandle.get<String>(Screen.PhotoSearchScreen.URI)?.toUri() ?: Uri.EMPTY
 
-    private val _screenStateStream = MutableStateFlow(PhotoSearchScreenState(photoUri = photoUri))
+    private val _screenStateStream = MutableStateFlow(PhotoSearchScreenState(photoUri = photoUri, config = settings.config.value))
     val screenStateStream = _screenStateStream.asStateFlow()
+
+    init {
+        // The parameters come from the search settings, so the search can start right away
+        search()
+    }
 
     private fun search() {
         viewModelScope.launch {
             _screenStateStream.update { it.copy(loading = true) }
-            val config = SearchConfig(method = _screenStateStream.value.method)
+            val config = _screenStateStream.value.config
             val results = withContext(Dispatchers.Default) {
                 runCatching { searchEngine.search(photoUri, config) }
             }
             _screenStateStream.update { current ->
                 results.fold(
-                    onSuccess = { current.copy(results = it.matches, loading = false) },
-                    onFailure = { current.copy(results = emptyList(), loading = false) }
+                    onSuccess = {
+                        current.copy(results = it.matches, extractMs = it.extractMs, searchMs = it.searchMs, loading = false)
+                    },
+                    onFailure = { current.copy(results = emptyList(), extractMs = null, searchMs = null, loading = false) }
                 )
             }
         }
     }
 
     fun selectMethod(method: FeatureMethod) {
-        _screenStateStream.update { it.copy(method = method) }
+        _screenStateStream.update { it.copy(config = it.config.copy(method = method)) }
         search()
     }
 
@@ -60,7 +69,10 @@ class PhotoSearchViewModel(
 
 data class PhotoSearchScreenState(
     val photoUri: Uri = Uri.EMPTY,
-    val method: FeatureMethod = FeatureMethod.SIFT,
+    /** Starts from the search settings, the method can be switched on the screen for this search only. */
+    val config: SearchConfig = SearchConfig(),
     val results: List<CoasterMatch> = emptyList(),
+    val extractMs: Long? = null,
+    val searchMs: Long? = null,
     val loading: Boolean = false
 )

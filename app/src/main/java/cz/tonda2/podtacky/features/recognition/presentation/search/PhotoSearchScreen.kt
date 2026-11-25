@@ -20,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -37,6 +38,7 @@ import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.coaster.presentation.LoadingScreen
 import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import org.koin.androidx.compose.koinViewModel
+import java.util.Locale
 
 /** Shows the taken photo and the coasters found by it. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,11 +87,27 @@ fun PhotoSearchScreen(
             ) {
                 FeatureMethod.entries.forEach { method ->
                     FilterChip(
-                        selected = method == screenState.method,
+                        selected = method == screenState.config.method,
                         onClick = { viewModel.selectMethod(method) },
                         label = { Text(method.name) }
                     )
                 }
+            }
+
+            val extractMs = screenState.extractMs
+            val searchMs = screenState.searchMs
+            if (!screenState.loading && extractMs != null && searchMs != null) {
+                Text(
+                    text = stringResource(
+                        R.string.photo_search_info,
+                        String.format(Locale.US, "%.2f", screenState.config.ratio),
+                        screenState.config.k,
+                        extractMs,
+                        searchMs
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
 
             if (screenState.loading) {

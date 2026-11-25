@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -33,7 +36,6 @@ import cz.tonda2.podtacky.core.presentation.BottomBar
 import cz.tonda2.podtacky.core.presentation.BottomBarScreenIndex
 import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.coaster.presentation.DownloadingScreen
-import cz.tonda2.podtacky.features.recognition.presentation.stats.FeatureStatsCard
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +60,17 @@ fun ProfileScreen(
                 TopAppBar(
                     title = {
                         Text(text = stringResource(R.string.profil))
-                    }
+                    },
+                    actions = {
+                        if (BuildConfig.DEBUG) {
+                            IconButton(onClick = { navController.navigate(Screen.SearchSettingsScreen.route) }) {
+                                Icon(
+                                    Icons.Default.Build,
+                                    contentDescription = stringResource(R.string.features_debug_button)+
+                                )
+                            }
+                        }
+                    },
                 )
             },
             bottomBar = {
@@ -90,8 +102,7 @@ fun ProfileScreen(
                 onImportClick = {
                     viewModel.import(context)
                 },
-                onLogoutClick = { viewModel.logOut(context) },
-                onBenchmarkClick = { navController.navigate(Screen.BenchmarkScreen.route) }
+                onLogoutClick = { viewModel.logOut(context) }
             )
         }
     }
@@ -105,24 +116,11 @@ fun ProfileScreenContent(
     onLoginClick: () -> Unit,
     onBackupClick: () -> Unit,
     onImportClick: () -> Unit,
-    onLogoutClick: () -> Unit,
-    onBenchmarkClick: () -> Unit
+    onLogoutClick: () -> Unit
 ) {
     Column(
         modifier = modifier
     ) {
-        if (BuildConfig.DEBUG) {
-            FeatureStatsCard(modifier = Modifier.padding(bottom = 8.dp))
-            OutlinedButton(
-                onClick = onBenchmarkClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp)
-            ) {
-                Text(text = stringResource(R.string.benchmark_title))
-            }
-        }
-
         if (state.name == null) {
             Text(
                 text = stringResource(R.string.please_login),
