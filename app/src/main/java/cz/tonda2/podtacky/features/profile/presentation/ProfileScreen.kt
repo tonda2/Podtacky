@@ -66,7 +66,7 @@ fun ProfileScreen(
                             IconButton(onClick = { navController.navigate(Screen.SearchSettingsScreen.route) }) {
                                 Icon(
                                     Icons.Default.Build,
-                                    contentDescription = stringResource(R.string.features_debug_button)+
+                                    contentDescription = stringResource(R.string.features_debug_button)
                                 )
                             }
                         }

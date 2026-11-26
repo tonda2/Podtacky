@@ -133,6 +133,7 @@
     <string name="benchmark_condition_front">Čelně</string>
     <string name="benchmark_condition_tilt">Náklon</string>
     <string name="benchmark_condition_clutter">Pozadí</string>
+    <string name="benchmark_condition_dark">Šero</string>
     <string name="benchmark_condition_other">Neurčeno</string>
     <string name="benchmark_photos_title">Testovací fotky (%1$d)</string>
     <string name="benchmark_photo_cd">Testovací fotka</string>

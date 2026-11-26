@@ -9,7 +9,9 @@ enum class QueryCondition(val token: String) {
     /** Tilted by about 40°. */
     TILT("tilt"),
     /** In hand or on a busy background. */
-    CLUTTER("clutter")
+    CLUTTER("clutter"),
+    /** From the front in dim light, without flash. */
+    DARK("dark")
 }
 
 /**

@@ -485,6 +485,7 @@ fun conditionLabel(condition: QueryCondition): String = stringResource(
         QueryCondition.FRONT -> R.string.benchmark_condition_front
         QueryCondition.TILT -> R.string.benchmark_condition_tilt
         QueryCondition.CLUTTER -> R.string.benchmark_condition_clutter
+        QueryCondition.DARK -> R.string.benchmark_condition_dark
     }
 )
 
