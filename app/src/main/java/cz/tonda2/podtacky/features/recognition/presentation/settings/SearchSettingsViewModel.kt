@@ -19,6 +19,10 @@ class SearchSettingsViewModel(private val settings: SearchSettings) : ViewModel(
 
     fun setK(k: Float) = settings.update { it.copy(k = k.roundToInt().coerceIn(MIN_K, MAX_K)) }
 
+    fun setThreshold(threshold: Float) = settings.update {
+        it.copy(threshold = threshold.roundToInt().coerceIn(MIN_THRESHOLD, MAX_THRESHOLD))
+    }
+
     fun reset() = settings.reset()
 
     companion object {
@@ -29,5 +33,7 @@ class SearchSettingsViewModel(private val settings: SearchSettings) : ViewModel(
         const val RATIO_STEPS = 8
         const val MIN_K = 1
         const val MAX_K = 30
+        const val MIN_THRESHOLD = 0
+        const val MAX_THRESHOLD = 50
     }
 }

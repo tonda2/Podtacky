@@ -8,11 +8,18 @@ data class SearchConfig(
     /** Lowe's ratio: a keypoint matches only if its nearest neighbour is closer than ratio × the second nearest. */
     val ratio: Float = DEFAULT_RATIO,
     /** How many coasters the search returns. */
-    val k: Int = DEFAULT_K
+    val k: Int = DEFAULT_K,
+    /**
+     * Minimum score of a returned coaster. If no coaster reaches it, the coaster on the photo is probably not in the collection.
+     * Depends on the method and the ratio, 0 turns it off.
+     */
+    val threshold: Int = DEFAULT_THRESHOLD
 ) {
     companion object {
         const val DEFAULT_RATIO = 0.75f
         const val DEFAULT_K = 10
+        /** Best threshold for ORB with ratio 0.75 in the benchmark (vmm/test5). */
+        const val DEFAULT_THRESHOLD = 18
     }
 }
 

@@ -97,12 +97,15 @@
     <string name="photo_search_photo_cd">Vyfocený podtácek</string>
     <string name="photo_search_loading">Hledám podobné podtácky…</string>
     <string name="photo_search_info">Hledání trvalo %1$d ms</string>
+    <string name="photo_search_not_found">Nenalezen žádný podobný podtácek</string>
     <string name="search_settings_title">Nastavení vyhledávání</string>
     <string name="search_settings_parameters">Hledání podle fotky</string>
     <string name="search_settings_method">Metoda</string>
     <string name="search_settings_ratio">Ratio test c: %1$s</string>
     <string name="search_settings_ratio_hint">Bod fotky se spáruje, jen když je jeho nejbližší soused blíž než c × druhý nejbližší. Menší c je přísnější.</string>
     <string name="search_settings_k">Počet výsledků K: %1$d</string>
+    <string name="search_settings_threshold">Práh skóre: %1$d</string>
+    <string name="search_settings_threshold_hint">Podtácky s menším počtem párů se nezobrazí. Když práh nesplní žádný, podtácek ve sbírce nejspíš není. Práh závisí na metodě a c, pro ORB s c = 0,75 vyšlo z testu 18. Hodnota 0 práh vypne.</string>
     <string name="search_settings_reset">Obnovit výchozí</string>
     <string name="benchmark_title">Benchmark vyhledávání</string>
     <string name="benchmark_dataset">Testovací fotky</string>

@@ -22,6 +22,7 @@ class SearchSettings(context: Context) {
             .putString(METHOD, config.method.name)
             .putFloat(RATIO, config.ratio)
             .putInt(K, config.k)
+            .putInt(THRESHOLD, config.threshold)
             .apply()
     }
 
@@ -33,7 +34,8 @@ class SearchSettings(context: Context) {
         return SearchConfig(
             method = FeatureMethod.entries.firstOrNull { it.name == method } ?: default.method,
             ratio = preferences.getFloat(RATIO, default.ratio),
-            k = preferences.getInt(K, default.k)
+            k = preferences.getInt(K, default.k),
+            threshold = preferences.getInt(THRESHOLD, default.threshold)
         )
     }
 
@@ -42,5 +44,6 @@ class SearchSettings(context: Context) {
         const val METHOD = "method"
         const val RATIO = "ratio"
         const val K = "k"
+        const val THRESHOLD = "threshold"
     }
 }

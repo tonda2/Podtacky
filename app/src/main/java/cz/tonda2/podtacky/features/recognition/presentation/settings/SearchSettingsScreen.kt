@@ -111,6 +111,18 @@ fun SearchSettingsScreen(
                         steps = SearchSettingsViewModel.MAX_K - SearchSettingsViewModel.MIN_K - 1
                     )
 
+                    Text(
+                        text = stringResource(R.string.search_settings_threshold, config.threshold),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Slider(
+                        value = config.threshold.toFloat(),
+                        onValueChange = viewModel::setThreshold,
+                        valueRange = SearchSettingsViewModel.MIN_THRESHOLD.toFloat()..SearchSettingsViewModel.MAX_THRESHOLD.toFloat(),
+                        steps = SearchSettingsViewModel.MAX_THRESHOLD - SearchSettingsViewModel.MIN_THRESHOLD - 1
+                    )
+                    Text(text = stringResource(R.string.search_settings_threshold_hint), style = MaterialTheme.typography.bodySmall)
+
                     TextButton(onClick = viewModel::reset, modifier = Modifier.align(Alignment.End)) {
                         Text(text = stringResource(R.string.search_settings_reset))
                     }

@@ -31,7 +31,7 @@ data class CoasterMatch(
 )
 
 data class PhotoSearchResult(
-    /** Best first, at most k, only coasters with at least one match. */
+    /** Best first, at most k, only coasters with at least one match and a score of at least the threshold. */
     val matches: List<CoasterMatch>,
     val queryKeypoints: Int,
     val extractMs: Long,
@@ -52,7 +52,9 @@ class PhotoSearchEngine(
         val query = withContext(Dispatchers.Default) { extractor.extract(photo, config.method) }
         val searchStart = System.nanoTime()
         val scores = countMatches(query, collection, config.method, listOf(config.ratio)).map { it[0] }
-        val matches = bestPerCoaster(collection, scores).take(config.k)
+        val matches = bestPerCoaster(collection, scores)
+            .filter { it.score >= config.threshold }
+            .take(config.k)
         val end = System.nanoTime()
 
         return PhotoSearchResult(

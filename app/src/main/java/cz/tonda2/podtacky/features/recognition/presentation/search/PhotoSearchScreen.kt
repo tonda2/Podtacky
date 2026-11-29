@@ -105,6 +105,13 @@ fun PhotoSearchScreen(
 
             if (screenState.loading) {
                 LoadingScreen(text = stringResource(R.string.photo_search_loading))
+            } else if (screenState.results.isEmpty() && extractMs != null) {
+                // The search finished, but no coaster reached the threshold
+                Text(
+                    text = stringResource(R.string.photo_search_not_found),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(16.dp)
+                )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
