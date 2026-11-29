@@ -38,7 +38,6 @@ import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.coaster.presentation.LoadingScreen
 import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import org.koin.androidx.compose.koinViewModel
-import java.util.Locale
 
 /** Shows the taken photo and the coasters found by it. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,11 +74,11 @@ fun PhotoSearchScreen(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(240.dp)
+                    .height(120.dp)
                     .padding(8.dp)
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -98,13 +97,7 @@ fun PhotoSearchScreen(
             val searchMs = screenState.searchMs
             if (!screenState.loading && extractMs != null && searchMs != null) {
                 Text(
-                    text = stringResource(
-                        R.string.photo_search_info,
-                        String.format(Locale.US, "%.2f", screenState.config.ratio),
-                        screenState.config.k,
-                        extractMs,
-                        searchMs
-                    ),
+                    text = stringResource(R.string.photo_search_info, extractMs + searchMs),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )

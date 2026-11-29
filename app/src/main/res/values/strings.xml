@@ -96,7 +96,7 @@
     <string name="photo_search_title">Hledání podle fotky</string>
     <string name="photo_search_photo_cd">Vyfocený podtácek</string>
     <string name="photo_search_loading">Hledám podobné podtácky…</string>
-    <string name="photo_search_info">c = %1$s · K = %2$d · extrakce %3$d ms · hledání %4$d ms</string>
+    <string name="photo_search_info">Hledání trvalo %1$d ms</string>
     <string name="search_settings_title">Nastavení vyhledávání</string>
     <string name="search_settings_parameters">Hledání podle fotky</string>
     <string name="search_settings_method">Metoda</string>
