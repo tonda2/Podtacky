@@ -10,7 +10,6 @@ import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.recognition.data.CoasterMatch
 import cz.tonda2.podtacky.features.recognition.data.PhotoSearchEngine
 import cz.tonda2.podtacky.features.recognition.data.SearchSettings
-import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import cz.tonda2.podtacky.features.recognition.domain.SearchConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,11 +53,6 @@ class PhotoSearchViewModel(
         }
     }
 
-    fun selectMethod(method: FeatureMethod) {
-        _screenStateStream.update { it.copy(config = it.config.copy(method = method)) }
-        search()
-    }
-
     override fun onCleared() {
         // The photo is only needed for this search
         if (photoUri != Uri.EMPTY) {
@@ -69,7 +63,7 @@ class PhotoSearchViewModel(
 
 data class PhotoSearchScreenState(
     val photoUri: Uri = Uri.EMPTY,
-    /** Starts from the search settings, the method can be switched on the screen for this search only. */
+    /** Taken from the search settings when the screen opens. */
     val config: SearchConfig = SearchConfig(),
     val results: List<CoasterMatch> = emptyList(),
     val extractMs: Long? = null,

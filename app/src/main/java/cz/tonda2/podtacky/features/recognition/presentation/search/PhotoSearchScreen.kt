@@ -1,11 +1,9 @@
 package cz.tonda2.podtacky.features.recognition.presentation.search
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,11 +11,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +32,6 @@ import coil.compose.AsyncImage
 import cz.tonda2.podtacky.R
 import cz.tonda2.podtacky.core.presentation.Screen
 import cz.tonda2.podtacky.features.coaster.presentation.LoadingScreen
-import cz.tonda2.podtacky.features.recognition.domain.FeatureMethod
 import org.koin.androidx.compose.koinViewModel
 
 /** Shows the taken photo and the coasters found by it. */
@@ -79,19 +74,6 @@ fun PhotoSearchScreen(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FeatureMethod.entries.forEach { method ->
-                    FilterChip(
-                        selected = method == screenState.config.method,
-                        onClick = { viewModel.selectMethod(method) },
-                        label = { Text(method.name) }
-                    )
-                }
-            }
 
             val extractMs = screenState.extractMs
             val searchMs = screenState.searchMs
