@@ -2,16 +2,16 @@ package cz.tonda2.podtacky.features.recognition.domain
 
 import kotlin.math.sqrt
 
-/** Parameters of one photo search. */
+/** Parameters of one photo search. Defaults are the best configuration based on benchmark. */
 data class SearchConfig(
-    val method: FeatureMethod = FeatureMethod.SIFT,
+    val method: FeatureMethod = FeatureMethod.ORB,
     /** Lowe's ratio: a keypoint matches only if its nearest neighbour is closer than ratio × the second nearest. */
     val ratio: Float = DEFAULT_RATIO,
     /** How many coasters the search returns. */
     val k: Int = DEFAULT_K
 ) {
     companion object {
-        const val DEFAULT_RATIO = 0.8f
+        const val DEFAULT_RATIO = 0.75f
         const val DEFAULT_K = 10
     }
 }
