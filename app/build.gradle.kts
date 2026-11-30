@@ -53,6 +53,12 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            ndk {
+                // OpenCV ships ~130 MB of native libraries for all ABIs, debug builds need just phones and emulators
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
@@ -71,6 +77,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.11"
@@ -127,4 +134,10 @@ dependencies {
     implementation("com.google.accompanist:accompanist-systemuicontroller:0.30.1")
     implementation(libs.zoomable)
     implementation(libs.core)
+
+    implementation("org.opencv:opencv:4.10.0")
+
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation("androidx.test:runner:1.5.2")
 }
